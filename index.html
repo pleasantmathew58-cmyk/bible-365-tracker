@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Bible in 365 | KJV Reading Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#070707;--panel:#101010;--panel2:#17130b;--line:#39301c;--muted:#9a9487;--white:#f7f5ef;--soft:#e8e2d2;--accent:#d4af37;--gold:#d4af37;--gold-bright:#f0d477;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.shell{width:min(1050px,100%);margin:auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;font-size:20px;color:var(--gold-bright);box-shadow:inset 0 0 18px #d4af3718}
+.brand strong{display:block;letter-spacing:.08em;font-size:13px}.brand span{font-size:11px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+.pill{border:1px solid #806a2e;border-radius:999px;padding:8px 12px;color:var(--gold-bright);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.hero{margin:12px 0 25px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,60px);line-height:1.02;letter-spacing:-.055em;margin:12px 0 10px;font-weight:650;text-shadow:0 1px 24px #ffffff0a}
+.hero p{margin:0;color:var(--muted);max-width:540px;line-height:1.6;font-size:14px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:24px}
+.card{background:linear-gradient(145deg,#17130b,#0e0e0e);border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.card:hover{border-color:#444;transform:translateY(-2px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:linear-gradient(145deg,#15120b,#101010);border:1px solid var(--line);border-radius:15px;padding:16px}
+.stat b{display:block;font-size:27px;letter-spacing:-.04em;color:var(--gold-bright)}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.progress-track{height:5px;background:#292929;border-radius:99px;overflow:hidden;margin-top:14px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#9f7b1d,var(--gold-bright));border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.02em;color:#fff}.section-head small{color:var(--muted);font-size:11px}
+label{display:block;color:var(--soft);font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin:14px 0 7px}
+input,textarea,select{width:100%;background:#090909;border:1px solid #393329;border-radius:11px;color:var(--white);padding:12px 13px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3718}
+textarea{resize:vertical;min-height:76px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--gold-bright);background:linear-gradient(135deg,#f0d477,#b58a24);color:#090909;border-radius:11px;padding:12px 16px;font-weight:650;transition:transform .18s,opacity .18s,background .18s}
+.btn:hover{transform:translateY(-1px);background:#f7df91}.btn:active{transform:scale(.98)}
+.btn.secondary{background:transparent;color:var(--white);border-color:#75602b;box-shadow:inset 0 0 0 1px #ffffff08}.btn.secondary:hover{background:#211b0e;border-color:var(--gold)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.actions .btn{flex:1}
+.quote{font-size:14px;line-height:1.7;color:#dedede;margin:4px 0 0}.quote strong{display:block;color:var(--gold);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-top:13px}
+.history{margin-top:14px}.entry{border-top:1px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;gap:12px;animation:rise .35s ease both}.entry:first-child{border-top:0;padding-top:0}.entry h3{margin:0 0 5px;font-size:14px;font-weight:600}.entry p{margin:0;color:var(--muted);font-size:12px;line-height:1.5;white-space:pre-wrap}.entry time{color:#777;font-size:11px;white-space:nowrap}.entry button{background:none;border:0;color:var(--gold);padding:5px;font-size:17px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tools .btn{font-size:11px;padding:9px 11px}
+footer{text-align:center;color:#9a7d35;font-size:11px;margin-top:28px;letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--gold-bright);color:#080808;padding:11px 16px;border-radius:10px;font-size:12px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.shell{padding:20px 14px 42px}.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:13px 10px}.stat b{font-size:23px}.stat span{font-size:9px}.card{padding:17px}header{margin-bottom:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.plan-wrap{margin-top:14px}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.day-nav{display:flex;align-items:center;gap:8px}
+.nav-btn{width:38px;height:38px;border:1px solid #75602b;background:#111;border-radius:10px;color:#f7f5ef;font-size:18px;transition:.2s}
+.nav-btn:hover{border-color:var(--gold);background:#211b0e}
+.day-number{font-size:11px;color:var(--gold-bright);letter-spacing:.13em;text-transform:uppercase}
+.plan-date{font-size:12px;color:var(--muted);margin-top:4px}
+.reading-list{display:grid;gap:9px}
+.reading-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #30291b;background:#0b0b0b;border-radius:12px;transition:border-color .2s,background .2s,transform .2s}
+.reading-item:hover{border-color:#75602b;transform:translateY(-1px)}
+.reading-item.done{border-color:#8c722e;background:linear-gradient(100deg,#211a0b,#101010)}
+.reading-item input{appearance:none;flex:0 0 20px;width:20px;height:20px;margin:0;padding:0;border:1px solid #b9b9b9;border-radius:6px;background:#080808;cursor:pointer;display:grid;place-items:center}
+.reading-item input:checked{background:var(--gold);border-color:var(--gold)}
+.reading-item input:checked:after{content:'✓';font-size:14px;font-weight:800;color:#090909}
+.reading-copy{min-width:0;flex:1}
+.reading-kind{display:block;color:var(--gold);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
+.reading-passage{font-size:14px;color:#fff;font-weight:600}
+.reading-item.done .reading-passage{text-decoration:line-through;color:#aaa}
+.day-status{font-size:11px;color:var(--muted);white-space:nowrap}
+.plan-progress{height:4px;background:#29251b;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.plan-progress>div{height:100%;background:linear-gradient(90deg,#9f7b1d,var(--gold-bright));transition:width .4s}
+.plan-foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+.day-picker{max-width:115px;padding:9px 10px}
+@media(max-width:520px){.plan-top{align-items:flex-start}.day-status{font-size:10px}.reading-item{padding:11px}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="mark">✝</div><div><strong>THE WORD · 365</strong><span>King James Version</span></div></div>
+  <div class="pill" id="todayPill">2027 reading year</div>
+</header>
+<section class="hero">
+  <div class="eyebrow">A year in the Word</div>
+  <h1>Read. Reflect.<br>Remember.</h1>
+  <p>A quiet place to keep track of your daily Bible reading. Record the books and chapters you read, add a reflection, and watch your year take shape.</p>
+</section>
+<div class="stats">
+  <div class="stat"><b id="daysCount">0</b><span>Reading days</span></div>
+  <div class="stat"><b id="chapterCount">0</b><span>Chapters logged</span></div>
+  <div class="stat"><b id="daysLeft">365</b><span>Days remaining</span></div>
+</div>
+<div class="card">
+  <div class="section-head"><h2>Year progress</h2><small id="progressText">0 of 365 days</small></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<section class="card plan-wrap" id="readingPlan">
+  <div class="section-head"><h2>Your 365-day reading plan</h2><small>KING JAMES VERSION</small></div>
+  <div class="plan-top">
+    <div><div class="day-number" id="planDayLabel">DAY 1 OF 365</div><div class="plan-date" id="planDateLabel">Friday, January 1, 2027</div></div>
+    <div class="day-nav"><button class="nav-btn" id="prevDay" aria-label="Previous day">‹</button><select class="day-picker" id="dayPicker" aria-label="Choose reading day"></select><button class="nav-btn" id="nextDay" aria-label="Next day">›</button></div>
+  </div>
+  <div class="reading-list" id="readingList"></div>
+  <div class="plan-progress"><div id="dayProgressFill" style="width:0%"></div></div>
+  <div class="plan-foot"><span id="dayProgressText">0 of 0 readings completed</span><span id="dayCompletionText">Day not completed</span></div>
+  <div class="actions"><button class="btn secondary" id="todayBtn" type="button">Go to today</button><button class="btn secondary" id="resetDayBtn" type="button">Reset this day</button></div>
+  <div class="tools">
+    <button class="btn secondary" id="exportBtn" type="button">Export backup</button>
+    <button class="btn secondary" id="importBtn" type="button">Import backup</button>
+    <input type="file" id="fileInput" accept="application/json,.json" hidden>
+  </div>
+</section>
+<section class="card" style="margin-top:14px">
+  <div class="section-head"><h2>A verse to carry with you</h2><small>PSALM 119:105 · KJV</small></div>
+  <p class="quote">“Thy word is a lamp unto my feet, and a light unto my path.”</p>
+  <p style="color:var(--muted);font-size:12px;line-height:1.6;margin:12px 0 0">Tick each reading when you finish it. Your daily completion and yearly progress update automatically.</p>
+</section>
+<footer>BUILT FOR A YEAR OF CONSISTENT READING · KJV</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const PLAN_KEY = 'word365_plan_checks_2027_v2';
+  const EXPORT_NAME = 'bible-365-kjv-progress.json';
+
+  const bibleBooks = [
+    ['Genesis',50],['Exodus',40],['Leviticus',27],['Numbers',36],['Deuteronomy',34],
+    ['Joshua',24],['Judges',21],['Ruth',4],['1 Samuel',31],['2 Samuel',24],
+    ['1 Kings',22],['2 Kings',25],['1 Chronicles',29],['2 Chronicles',36],
+    ['Ezra',10],['Nehemiah',13],['Esther',10],['Job',42],['Psalms',150],
+    ['Proverbs',31],['Ecclesiastes',12],['Song of Solomon',8],['Isaiah',66],
+    ['Jeremiah',52],['Lamentations',5],['Ezekiel',48],['Daniel',12],['Hosea',14],
+    ['Joel',3],['Amos',9],['Obadiah',1],['Jonah',4],['Micah',7],['Nahum',3],
+    ['Habakkuk',3],['Zephaniah',3],['Haggai',2],['Zechariah',14],['Malachi',4],
+    ['Matthew',28],['Mark',16],['Luke',24],['John',21],['Acts',28],['Romans',16],
+    ['1 Corinthians',16],['2 Corinthians',13],['Galatians',6],['Ephesians',6],
+    ['Philippians',4],['Colossians',4],['1 Thessalonians',5],['2 Thessalonians',3],
+    ['1 Timothy',6],['2 Timothy',4],['Titus',3],['Philemon',1],['Hebrews',13],
+    ['James',5],['1 Peter',5],['2 Peter',3],['1 John',5],['2 John',1],
+    ['3 John',1],['Jude',1],['Revelation',22]
+  ];
+
+  const planDays = Array.from({ length: 365 }, () => []);
+  const checks = loadChecks();
+  let selectedDay = 1;
+
+  function loadChecks() {
+    try {
+      const value = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveChecks() {
+    try {
+      localStorage.setItem(PLAN_KEY, JSON.stringify(checks));
+      return true;
+    } catch (_) {
+      toast('Could not save. Check your browser storage settings.');
+      return false;
+    }
+  }
+
+  function toast(message) {
+    const node = $('toast');
+    if (!node) return;
+    node.textContent = message;
+    node.classList.add('show');
+    window.setTimeout(() => node.classList.remove('show'), 2200);
+  }
+
+  function distribute(refs, startDay, endDay) {
+    const buckets = Array.from({ length: endDay - startDay + 1 }, () => []);
+    refs.forEach((ref, index) => {
+      const bucket = Math.min(buckets.length - 1, Math.floor(index * buckets.length / refs.length));
+      buckets[bucket].push(ref);
+    });
+    return buckets;
+  }
+
+  function groupPassages(refs, kind, dayNumber) {
+    const groups = [];
+    refs.forEach(ref => {
+      const last = groups[groups.length - 1];
+      if (last && last.book === ref.book && last.end + 1 === ref.chapter) {
+        last.end = ref.chapter;
+      } else {
+        groups.push({ book: ref.book, start: ref.chapter, end: ref.chapter });
+      }
+    });
+    return groups.map(group => ({
+      kind,
+      text: `${group.book} ${group.start}${group.end > group.start ? '–' + group.end : ''}`,
+      chapters: group.end - group.start + 1,
+      id: `d${dayNumber}-${kind.replace(/\W/g, '')}-${group.book.replace(/\W/g, '')}-${group.start}-${group.end}`
+    }));
+  }
+
+  // Allocate all non-Psalm/non-Proverbs chapters in canonical order.
+  // Day 1 is reserved for the four readings explicitly requested.
+  const oldTestament = [];
+  const newTestament = [];
+  bibleBooks.forEach(([book, count], bookIndex) => {
+    if (book === 'Psalms' || book === 'Proverbs') return;
+    for (let chapter = 1; chapter <= count; chapter++) {
+      if (book === 'Genesis' && chapter <= 3) continue;
+      if (book === 'Matthew' && chapter === 1) continue;
+      const ref = { book, chapter };
+      (bookIndex < 39 ? oldTestament : newTestament).push(ref);
+    }
+  });
+
+  const oldBuckets = distribute(oldTestament, 2, 365);
+  const newBuckets = distribute(newTestament, 2, 365);
+  for (let day = 2; day <= 365; day++) {
+    const index = day - 2;
+    planDays[day - 1].push(...groupPassages(oldBuckets[index], 'Old Testament', day));
+    planDays[day - 1].push(...groupPassages(newBuckets[index], 'New Testament', day));
+  }
+
+  // Day 1 exactly follows the requested opening structure.
+  planDays[0] = [
+    { kind: 'Old Testament', text: 'Genesis 1–3', chapters: 3, id: 'day1-genesis' },
+    { kind: 'New Testament', text: 'Matthew 1', chapters: 1, id: 'day1-matthew' },
+    { kind: 'Psalm', text: 'Psalm 1', chapters: 1, id: 'day1-psalm' },
+    { kind: 'Proverbs', text: 'Proverbs 1', chapters: 1, id: 'day1-proverbs' }
+  ];
+
+  function spreadSupplementary(book, firstChapter, lastChapter, kind, idPrefix) {
+    const count = lastChapter - firstChapter + 1;
+    for (let offset = 0; offset < count; offset++) {
+      const day = count === 1 ? 365 : 2 + Math.round(offset * 363 / (count - 1));
+      const chapter = firstChapter + offset;
+      planDays[day - 1].push({
+        kind,
+        text: `${book} ${chapter}`,
+        chapters: 1,
+        id: `${idPrefix}-${chapter}`
+      });
+    }
+  }
+  spreadSupplementary('Psalm', 2, 150, 'Psalm', 'psalm');
+  spreadSupplementary('Proverbs', 2, 31, 'Proverbs', 'proverbs');
+
+  // Build the day selector.
+  const picker = $('dayPicker');
+  for (let day = 1; day <= 365; day++) {
+    const option = document.createElement('option');
+    option.value = String(day);
+    option.textContent = `Day ${day}`;
+    picker.appendChild(option);
+  }
+
+  function dateForDay(day) {
+    return new Date(2027, 0, day, 12).toLocaleDateString(undefined, {
+      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    });
+  }
+
+  function renderPlan() {
+    const items = planDays[selectedDay - 1];
+    const completed = items.filter(item => checks[item.id] === true).length;
+
+    $('planDayLabel').textContent = `DAY ${selectedDay} OF 365`;
+    $('planDateLabel').textContent = dateForDay(selectedDay);
+    picker.value = String(selectedDay);
+    $('readingList').replaceChildren();
+
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = `reading-item${checks[item.id] ? ' done' : ''}`;
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = checks[item.id] === true;
+      checkbox.setAttribute('aria-label', `Mark ${item.text} as read`);
+
+      const copy = document.createElement('span');
+      copy.className = 'reading-copy';
+      const kind = document.createElement('span');
+      kind.className = 'reading-kind';
+      kind.textContent = item.kind;
+      const passage = document.createElement('span');
+      passage.className = 'reading-passage';
+      passage.textContent = item.text;
+      copy.append(kind, passage);
+      row.append(checkbox, copy);
+
+      checkbox.addEventListener('change', () => {
+        checks[item.id] = checkbox.checked;
+        saveChecks();
+        renderPlan();
+        renderStats();
+      });
+      $('readingList').appendChild(row);
+    });
+
+    const percent = items.length ? completed / items.length * 100 : 0;
+    $('dayProgressFill').style.width = `${percent}%`;
+    $('dayProgressText').textContent = `${completed} of ${items.length} readings completed`;
+    $('dayCompletionText').textContent = completed === items.length ? 'Day completed ✓' : 'Day in progress';
+    $('prevDay').disabled = selectedDay === 1;
+    $('nextDay').disabled = selectedDay === 365;
+  }
+
+  function renderStats() {
+    let completedDays = 0;
+    let completedChapters = 0;
+    planDays.forEach(items => {
+      if (items.length && items.every(item => checks[item.id] === true)) completedDays++;
+      items.forEach(item => {
+        if (checks[item.id] === true) completedChapters += item.chapters;
+      });
+    });
+    $('daysCount').textContent = completedDays;
+    $('chapterCount').textContent = completedChapters;
+    $('daysLeft').textContent = 365 - completedDays;
+    $('progressText').textContent = `${completedDays} of 365 days`;
+    $('progressFill').style.width = `${completedDays / 365 * 100}%`;
+  }
+
+  $('dayPicker').addEventListener('change', event => {
+    selectedDay = Number(event.target.value);
+    renderPlan();
+  });
+  $('prevDay').addEventListener('click', () => {
+    selectedDay = Math.max(1, selectedDay - 1);
+    renderPlan();
+  });
+  $('nextDay').addEventListener('click', () => {
+    selectedDay = Math.min(365, selectedDay + 1);
+    renderPlan();
+  });
+  $('todayBtn').addEventListener('click', () => {
+    const now = new Date();
+    selectedDay = now.getFullYear() === 2027
+      ? Math.max(1, Math.min(365, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12) - new Date(2027, 0, 1, 12)) / 86400000) + 1))
+      : 1;
+    renderPlan();
+  });
+  $('resetDayBtn').addEventListener('click', () => {
+    if (!window.confirm(`Clear the checkmarks for Day ${selectedDay}?`)) return;
+    planDays[selectedDay - 1].forEach(item => delete checks[item.id]);
+    saveChecks();
+    renderPlan();
+    renderStats();
+    toast('Day reset.');
+  });
+
+  $('exportBtn').addEventListener('click', () => {
+    const backup = {
+      app: 'The Word 365 KJV',
+      year: 2027,
+      checks,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = EXPORT_NAME;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast('Backup exported.');
+  });
+
+  $('importBtn').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', async event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data || data.app !== 'The Word 365 KJV' || !data.checks || typeof data.checks !== 'object' || Array.isArray(data.checks)) {
+        throw new Error('Invalid backup');
+      }
+      const validIds = new Set(planDays.flat().map(item => item.id));
+      const imported = {};
+      Object.entries(data.checks).forEach(([id, value]) => {
+        if (validIds.has(id) && typeof value === 'boolean') imported[id] = value;
+      });
+      if (!window.confirm('Import this reading progress? Existing checkmarks will be replaced.')) return;
+      Object.keys(checks).forEach(key => delete checks[key]);
+      Object.assign(checks, imported);
+      saveChecks();
+      renderPlan();
+      renderStats();
+      toast('Backup imported.');
+    } catch (_) {
+      toast('That backup file is not valid.');
+    } finally {
+      event.target.value = '';
+    }
+  });
+
+  // Show the current date's reading when the year is 2027; otherwise start at Day 1.
+  const now = new Date();
+  if (now.getFullYear() === 2027) {
+    selectedDay = Math.max(1, Math.min(365,
+      Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12) - new Date(2027, 0, 1, 12)) / 86400000) + 1
+    ));
+    $('todayPill').textContent = `2027 · DAY ${selectedDay}`;
+  } else {
+    $('todayPill').textContent = '2027 reading year';
+  }
+
+  renderPlan();
+  renderStats();
+})();
+</script>
+</body>
+</html>
